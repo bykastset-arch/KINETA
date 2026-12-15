@@ -1,0 +1,6 @@
+{
+  "name": "KINETA — Ежедневные тренировки и прогрессия",
+  "description": "Минималистичная программа ежедневных тренировок с таймером, статистикой прогресса и еженедельным увеличением нагрузки.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User training configuration, active progression week, and exercise program.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["beginner", "intermediate", "advanced"],
+          "description": "Starting fitness level."
+        },
+        "weeklyStepPct": {
+          "type": "number",
+          "description": "Weekly load increase percentage (10, 15, or 20)."
+        },
+        "currentWeek": {
+          "type": "number",
+          "description": "Current active training week (1 to 104)."
+        },
+        "programStartDate": {
+          "type": "string",
+          "description": "ISO date string YYYY-MM-DD when the program started.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether timer audio cues are enabled."
+        },
+        "restSecondsDefault": {
+          "type": "number",
+          "description": "Default rest interval in seconds."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether daily workout reminder notifications are enabled."
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "Scheduled daily workout start time in HH:MM 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "exercises": {
+          "type": "array",
+          "description": "Bounded list (1-15) of configured daily exercises."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "level",
+        "weeklyStepPct",
+        "currentWeek",
+        "programStartDate",
+        "soundEnabled",
+        "restSecondsDefault",
+        "reminderEnabled",
+        "reminderTime",
+        "exercises",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "Completed daily workout session with exercise totals and duration.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workout owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Session date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "weekNumber": {
+          "type": "number",
+          "description": "Training week number when logged (1 to 104)."
+        },
+        "dayOfWeek": {
+          "type": "number",
+          "description": "Day number in the 7-day cycle (1 to 7)."
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Total workout duration in seconds."
+        },
+        "totalReps": {
+          "type": "number",
+          "description": "Total repetitions completed across rep-based exercises."
+        },
+        "totalHoldSeconds": {
+          "type": "number",
+          "description": "Total isometric hold seconds completed."
+        },
+        "completionPct": {
+          "type": "number",
+          "description": "Percentage of daily target completed (0 to 100)."
+        },
+        "exercises": {
+          "type": "array",
+          "description": "Bounded list (1-20) of exercise logs for this session."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional brief workout note.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "weekNumber",
+        "dayOfWeek",
+        "durationSeconds",
+        "totalReps",
+        "totalHoldSeconds",
+        "completionPct",
+        "exercises",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user training profile and progressive overload program configuration."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutLog" },
+      "description": "Owner-only daily workout logs stored as a scalable subcollection."
+    }
+  }
+}
