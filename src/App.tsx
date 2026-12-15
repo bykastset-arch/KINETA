@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   User,
   onAuthStateChanged,
-  signInWithPopup,
-  signOut,
 } from 'firebase/auth';
 import {
   collection,
@@ -30,7 +28,6 @@ import {
   OperationType,
   auth,
   db,
-  googleProvider,
   handleFirestoreError,
 } from './lib/firebase';
 import { getDefaultProfile, getTodayDateString } from './lib/progression';
@@ -131,7 +128,6 @@ function KinetaApp() {
   const [workouts, setWorkouts] = useState<WorkoutLog[]>(() => loadGuestWorkouts());
   const [loadingCloud, setLoadingCloud] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [reminderBanner, setReminderBanner] = useState<{ title: string; body: string } | null>(null);
   const [notificationPermission, setNotificationPermission] =
     useState<UnifiedNotificationPermission>('default');
@@ -262,21 +258,6 @@ function KinetaApp() {
       unsubWorkouts();
     };
   }, [authReady, user]);
-
-  const handleSignIn = async () => {
-    setAuthMessage(null);
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      console.error('Sign in failed:', err);
-      setAuthMessage('Не удалось войти через Google. Разрешите всплывающие окна и повторите попытку.');
-    }
-  };
-
-  const handleSignOut = async () => {
-    setAuthMessage(null);
-    await signOut(auth);
-  };
 
   const handleUpdateProfile = useCallback(
     async (next: UserProfile) => {
@@ -512,13 +493,10 @@ function KinetaApp() {
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        user={user}
-        authReady={authReady}
-        onSignIn={() => void handleSignIn()}
-        onSignOut={() => void handleSignOut()}
+        currentWeek={profile.currentWeek}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-5 md:px-8 pt-8 md:pt-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 md:px-8 pt-6 md:pt-10">
         {reminderBanner && (
           <div className="mb-6 bg-[#12151B] border border-[#C8F135]/40 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
@@ -548,27 +526,6 @@ function KinetaApp() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-          </div>
-        )}
-
-        {authMessage && (
-          <div className="mb-6 bg-[#12151B] border border-red-500/30 rounded-xl px-4 py-3 text-xs text-red-300">
-            {authMessage}
-          </div>
-        )}
-
-        {authReady && !user && (
-          <div className="mb-6 bg-[#12151B] border border-white/[0.07] rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs text-[#94A3B8]">
-              Сейчас данные сохраняются локально на этом устройстве. Войдите через Google для облачной синхронизации прогресса.
-            </p>
-            <button
-              type="button"
-              onClick={() => void handleSignIn()}
-              className="text-xs font-semibold text-[#C8F135] hover:underline whitespace-nowrap text-left sm:text-right cursor-pointer"
-            >
-              Синхронизировать аккаунт
-            </button>
           </div>
         )}
 
