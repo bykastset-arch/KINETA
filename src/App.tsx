@@ -436,6 +436,93 @@ function KinetaApp() {
     });
   }, [handleUpdateProfile, profile]);
 
+  const handleExportBackup = useCallback((): string => {
+    return JSON.stringify(
+      {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        profile,
+        workouts,
+      },
+      null,
+      2
+    );
+  }, [profile, workouts]);
+
+  const handleImportBackup = useCallback(
+    async (rawJson: string): Promise<{ ok: boolean; message: string }> => {
+      try {
+        const parsed = JSON.parse(rawJson) as {
+          profile?: Partial<UserProfile>;
+          workouts?: WorkoutLog[];
+        };
+        if (!parsed || typeof parsed !== 'object') {
+          return { ok: false, message: 'Неверный формат файла резервной копии.' };
+        }
+
+        if (parsed.profile) {
+          const def = getDefaultProfile(user ? user.uid : 'local');
+          const nextProfile: UserProfile = {
+            ownerId: user ? user.uid : 'local',
+            level: parsed.profile.level ?? def.level,
+            weeklyStepPct: parsed.profile.weeklyStepPct ?? def.weeklyStepPct,
+            currentWeek: Math.max(1, Math.min(104, Number(parsed.profile.currentWeek) || 1)),
+            programStartDate: parsed.profile.programStartDate ?? def.programStartDate,
+            soundEnabled: parsed.profile.soundEnabled ?? def.soundEnabled,
+            restSecondsDefault: parsed.profile.restSecondsDefault ?? def.restSecondsDefault,
+            reminderEnabled: Boolean(parsed.profile.reminderEnabled ?? def.reminderEnabled),
+            reminderTime: normalizeReminderTime(parsed.profile.reminderTime),
+            exercises:
+              Array.isArray(parsed.profile.exercises) && parsed.profile.exercises.length > 0
+                ? sanitizeExercises(parsed.profile.exercises)
+                : def.exercises,
+          };
+          await handleUpdateProfile(nextProfile);
+        }
+
+        let importedCount = 0;
+        if (Array.isArray(parsed.workouts) && parsed.workouts.length > 0) {
+          const sanitizedLogs: WorkoutLog[] = parsed.workouts.slice(0, 500).map((w, idx) => ({
+            docId: String(w.docId || `w_imp_${Date.now()}_${idx}`),
+            ownerId: user ? user.uid : 'local',
+            date: String(w.date || getTodayDateString()).slice(0, 10),
+            weekNumber: Math.max(1, Math.min(104, Number(w.weekNumber) || 1)),
+            dayOfWeek: Math.max(1, Math.min(7, Number(w.dayOfWeek) || 1)),
+            durationSeconds: Math.max(0, Math.min(18000, Math.round(Number(w.durationSeconds) || 0))),
+            totalReps: Math.max(0, Math.min(10000, Math.round(Number(w.totalReps) || 0))),
+            totalHoldSeconds: Math.max(0, Math.min(10000, Math.round(Number(w.totalHoldSeconds) || 0))),
+            completionPct: Math.max(0, Math.min(100, Math.round(Number(w.completionPct) || 0))),
+            exercises: Array.isArray(w.exercises) ? sanitizeWorkoutExercises(w.exercises) : [],
+            notes: String(w.notes || '').slice(0, 300),
+            createdAtMs: Number(w.createdAtMs) || Date.now(),
+          }));
+
+          setWorkouts((prev) => {
+            const existingIds = new Set(prev.map((item) => item.docId));
+            const merged = [...prev];
+            for (const item of sanitizedLogs) {
+              if (!existingIds.has(item.docId)) {
+                merged.push(item);
+                importedCount += 1;
+              }
+            }
+            merged.sort((a, b) => (a.date !== b.date ? (a.date > b.date ? -1 : 1) : b.createdAtMs - a.createdAtMs));
+            localStorage.setItem(GUEST_WORKOUTS_KEY, JSON.stringify(merged));
+            return merged;
+          });
+        }
+
+        return {
+          ok: true,
+          message: `Данные восстановлены (добавлено тренировок: ${importedCount}).`,
+        };
+      } catch {
+        return { ok: false, message: 'Не удалось прочитать JSON резервной копии.' };
+      }
+    },
+    [user, handleUpdateProfile]
+  );
+
   const handleRequestNotificationPermission = useCallback(async () => {
     const result = await requestUnifiedNotificationPermission();
     setNotificationPermission(result);
@@ -561,6 +648,8 @@ function KinetaApp() {
                 onRequestNotificationPermission={handleRequestNotificationPermission}
                 onTestNotification={() => triggerWorkoutNotification(true)}
                 onUpdateProfile={handleUpdateProfile}
+                onExportBackup={handleExportBackup}
+                onImportBackup={handleImportBackup}
               />
             )}
 

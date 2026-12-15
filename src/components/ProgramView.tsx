@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Bell, Minus, Plus, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Bell, Download, Minus, Plus, Trash2, Upload } from 'lucide-react';
 import {
   calculateExerciseForWeek,
+  getTodayDateString,
   LEVEL_LABELS,
 } from '../lib/progression';
 import {
@@ -18,6 +19,8 @@ interface ProgramViewProps {
   onRequestNotificationPermission: () => Promise<void>;
   onTestNotification: () => void;
   onUpdateProfile: (next: UserProfile) => Promise<void>;
+  onExportBackup: () => string;
+  onImportBackup: (rawJson: string) => Promise<{ ok: boolean; message: string }>;
 }
 
 const PREVIEW_WEEKS = [1, 2, 3, 4, 6, 8];
@@ -28,6 +31,8 @@ export function ProgramView({
   onRequestNotificationPermission,
   onTestNotification,
   onUpdateProfile,
+  onExportBackup,
+  onImportBackup,
 }: ProgramViewProps) {
   const [newName, setNewName] = useState('');
   const [newMuscle, setNewMuscle] = useState('');
@@ -35,6 +40,8 @@ export function ProgramView({
   const [newBaseSets, setNewBaseSets] = useState(3);
   const [newBaseValue, setNewBaseValue] = useState(12);
   const [formError, setFormError] = useState<string | null>(null);
+  const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const setLevel = (level: FitnessLevel) => {
     void onUpdateProfile({ ...profile, level });
@@ -348,6 +355,64 @@ export function ProgramView({
               Разрешить уведомления в браузере
             </button>
           )}
+        </div>
+
+        <div className="pt-5 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="text-sm font-medium text-white">Резервная копия прогресса</div>
+            <div className="text-xs text-[#64748B]">
+              {backupStatus || 'Экспортируйте или восстановите историю тренировок и текущую неделю.'}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const json = onExportBackup();
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `kineta-backup-${getTodayDateString()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                if (navigator.clipboard?.writeText) {
+                  void navigator.clipboard.writeText(json).catch(() => {});
+                }
+                setBackupStatus('Резервная копия сохранена (JSON)');
+              }}
+              className="min-h-[40px] px-4 py-2 rounded-lg border border-white/10 bg-[#181C24] hover:border-white/25 text-xs font-medium text-[#CBD5E1] flex items-center gap-2 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-[#C8F135]" />
+              <span>Экспорт</span>
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                void file.text().then(async (content) => {
+                  const res = await onImportBackup(content);
+                  setBackupStatus(res.message);
+                });
+                e.target.value = '';
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-[40px] px-4 py-2 rounded-lg border border-white/10 bg-[#181C24] hover:border-white/25 text-xs font-medium text-[#CBD5E1] flex items-center gap-2 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5 text-[#C8F135]" />
+              <span>Импорт</span>
+            </button>
+          </div>
         </div>
       </section>
 
