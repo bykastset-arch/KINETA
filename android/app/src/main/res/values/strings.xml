@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KINETA</string>
+    <string name="title_activity_main">KINETA</string>
+    <string name="package_name">app.kineta.workout</string>
+    <string name="custom_url_scheme">app.kineta.workout</string>
+</resources>

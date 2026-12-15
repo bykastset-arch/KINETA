@@ -1,0 +1,11 @@
+{
+	"appId": "app.kineta.workout",
+	"appName": "KINETA",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#0B0D10"
+	}
+}

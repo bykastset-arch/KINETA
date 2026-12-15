@@ -34,6 +34,13 @@ import {
   handleFirestoreError,
 } from './lib/firebase';
 import { getDefaultProfile, getTodayDateString } from './lib/progression';
+import {
+  getUnifiedNotificationPermission,
+  requestUnifiedNotificationPermission,
+  sendImmediateNotification,
+  syncNativeDailyReminder,
+  UnifiedNotificationPermission,
+} from './lib/notifications';
 import { playSoundCue } from './lib/sound';
 import {
   ExerciseConfig,
@@ -126,12 +133,12 @@ function KinetaApp() {
   const [saving, setSaving] = useState(false);
   const [authMessage, setAuthMessage] = useState<string | null>(null);
   const [reminderBanner, setReminderBanner] = useState<{ title: string; body: string } | null>(null);
-  const [notificationPermission, setNotificationPermission] = useState<
-    NotificationPermission | 'unsupported'
-  >(() => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
-    return Notification.permission;
-  });
+  const [notificationPermission, setNotificationPermission] =
+    useState<UnifiedNotificationPermission>('default');
+
+  useEffect(() => {
+    void getUnifiedNotificationPermission().then(setNotificationPermission);
+  }, []);
 
   // Subscribe to Auth State
   useEffect(() => {
@@ -449,17 +456,12 @@ function KinetaApp() {
   }, [handleUpdateProfile, profile]);
 
   const handleRequestNotificationPermission = useCallback(async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      setNotificationPermission('unsupported');
-      return;
+    const result = await requestUnifiedNotificationPermission();
+    setNotificationPermission(result);
+    if (result === 'granted' && profile.reminderEnabled) {
+      void syncNativeDailyReminder(true, profile.reminderTime, profile.currentWeek);
     }
-    try {
-      const result = await Notification.requestPermission();
-      setNotificationPermission(result);
-    } catch {
-      setNotificationPermission('unsupported');
-    }
-  }, []);
+  }, [profile.reminderEnabled, profile.reminderTime, profile.currentWeek]);
 
   const triggerWorkoutNotification = useCallback(
     (isTest: boolean) => {
@@ -468,21 +470,18 @@ function KinetaApp() {
 
       playSoundCue('start', profile.soundEnabled);
       setReminderBanner({ title, body });
-
-      if (
-        typeof window !== 'undefined' &&
-        'Notification' in window &&
-        Notification.permission === 'granted'
-      ) {
-        try {
-          new Notification(title, { body });
-        } catch {
-          // Fallback in-app banner is already active
-        }
-      }
+      void sendImmediateNotification(title, body);
     },
     [profile.currentWeek, profile.reminderTime, profile.soundEnabled]
   );
+
+  useEffect(() => {
+    void syncNativeDailyReminder(
+      profile.reminderEnabled,
+      profile.reminderTime,
+      profile.currentWeek
+    );
+  }, [profile.reminderEnabled, profile.reminderTime, profile.currentWeek]);
 
   useEffect(() => {
     if (!profile.reminderEnabled) return;
