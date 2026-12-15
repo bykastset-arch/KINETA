@@ -13,6 +13,7 @@
     background-color: #0b0d10;
     color: #f2f4f7;
     color-scheme: dark;
+    overflow-x: clip;
   }
 
   body {
@@ -21,6 +22,7 @@
     background-color: #0b0d10;
     color: #f2f4f7;
     letter-spacing: 0.01em;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {

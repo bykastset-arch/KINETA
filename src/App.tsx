@@ -576,14 +576,14 @@ function KinetaApp() {
   }, [profile.reminderEnabled, profile.reminderTime, triggerWorkoutNotification]);
 
   return (
-    <div className="min-h-screen bg-[#0B0D10] text-[#F2F4F7] flex flex-col pb-24 md:pb-12">
+    <div className="min-h-screen bg-[#0B0D10] text-[#F2F4F7] flex flex-col pb-24 md:pb-12 overflow-x-clip">
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         currentWeek={profile.currentWeek}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-5 md:px-8 pt-6 md:pt-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-5 md:px-8 pt-5 md:pt-10">
         {reminderBanner && (
           <div className="mb-6 bg-[#12151B] border border-[#C8F135]/40 rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">

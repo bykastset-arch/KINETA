@@ -187,38 +187,40 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
   const dashOffset = circumference * (1 - Math.max(0, Math.min(1, progressRatio)));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-6 lg:space-y-8">
       {/* Header */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/[0.07]">
-        <div className="space-y-2">
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pb-4 md:pb-6 border-b border-white/[0.07]">
+        <div className="space-y-1.5 min-w-0">
           <div className="text-xs font-medium text-[#8B95A5]">
-            Атлетический хронометр · Горячие клавиши: Пробел / R
+            <span>Атлетический хронометр</span>
+            <span className="hidden md:inline"> · Горячие клавиши: Пробел / R</span>
           </div>
-          <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-white">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white">
             Таймер тренировок
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center p-1 rounded-lg bg-[#12151B] border border-white/[0.08]">
+        <div className="flex items-center gap-2 w-full md:w-auto min-w-0">
+          <div className="flex-1 md:flex-initial grid grid-cols-3 md:flex items-center p-1 rounded-lg bg-[#12151B] border border-white/[0.08] min-w-0">
             {(
               [
-                { id: 'interval', label: 'Интервалы' },
-                { id: 'countdown', label: 'Обратный отсчёт' },
-                { id: 'stopwatch', label: 'Секундомер' },
-              ] as Array<{ id: TimerMode; label: string }>
+                { id: 'interval', label: 'Интервалы', shortLabel: 'Интервалы' },
+                { id: 'countdown', label: 'Обратный отсчёт', shortLabel: 'Отсчёт' },
+                { id: 'stopwatch', label: 'Секундомер', shortLabel: 'Секундомер' },
+              ] as Array<{ id: TimerMode; label: string; shortLabel: string }>
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => handleModeSwitch(tab.id)}
-                className={`px-3.5 py-2 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-2 sm:px-3.5 py-2 rounded-md text-[11px] sm:text-xs font-medium text-center truncate transition-colors cursor-pointer ${
                   mode === tab.id
                     ? 'bg-[#C8F135] text-[#0B0D10]'
                     : 'text-[#8B95A5] hover:text-white'
                 }`}
               >
-                {tab.label}
+                <span className="sm:hidden">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             ))}
           </div>
@@ -227,7 +229,7 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Выключить звук' : 'Включить звук'}
-            className="min-h-[40px] min-w-[40px] px-3 rounded-lg bg-[#12151B] border border-white/[0.08] hover:border-white/25 flex items-center justify-center text-[#CBD5E1] cursor-pointer"
+            className="min-h-[40px] min-w-[40px] shrink-0 px-2.5 sm:px-3 rounded-lg bg-[#12151B] border border-white/[0.08] hover:border-white/25 flex items-center justify-center text-[#CBD5E1] cursor-pointer"
           >
             {soundEnabled ? (
               <Volume2 className="w-4 h-4 text-[#C8F135]" />
@@ -239,13 +241,13 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
       </section>
 
       {/* Main Two-Column Timer Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-stretch">
         {/* Left: Circular Dial & Primary Controls */}
-        <div className="lg:col-span-7 bg-[#12151B] border border-white/[0.07] rounded-2xl p-8 md:p-10 flex flex-col items-center justify-center space-y-8">
-          <div className="text-xs font-medium text-[#CBD5E1]">{phaseLabel}</div>
+        <div className="lg:col-span-7 bg-[#12151B] border border-white/[0.07] rounded-2xl p-5 sm:p-8 md:p-10 flex flex-col items-center justify-center space-y-5 sm:space-y-8">
+          <div className="text-xs font-medium text-[#CBD5E1] text-center">{phaseLabel}</div>
 
-          <div className="relative w-64 h-64 flex items-center justify-center">
-            <svg className="w-64 h-64 -rotate-90" viewBox="0 0 260 260">
+          <div className="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 260 260">
               <circle
                 cx="130"
                 cy="130"
@@ -268,17 +270,17 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-mono-tabular text-5xl md:text-6xl font-semibold text-white tracking-tight">
+              <span className="font-mono-tabular text-4xl sm:text-5xl md:text-6xl font-semibold text-white tracking-tight">
                 {displayClock}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             <button
               type="button"
               onClick={toggleStart}
-              className="min-h-[48px] min-w-[148px] px-6 py-3 rounded-lg bg-[#C8F135] hover:bg-[#d5f759] text-[#0B0D10] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[46px] sm:min-h-[48px] sm:min-w-[148px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg bg-[#C8F135] hover:bg-[#d5f759] text-[#0B0D10] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
               <span>{running ? 'Пауза' : 'Старт'}</span>
@@ -288,7 +290,7 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
               <button
                 type="button"
                 onClick={() => setLaps((prev) => [stopwatchSec, ...prev])}
-                className="min-h-[48px] px-5 py-3 rounded-lg border border-white/15 bg-[#181C24] hover:border-white/30 text-sm font-medium text-white flex items-center gap-2 cursor-pointer"
+                className="flex-1 sm:flex-initial min-h-[46px] sm:min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-white/15 bg-[#181C24] hover:border-white/30 text-sm font-medium text-white flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Flag className="w-4 h-4" />
                 <span>Круг</span>
@@ -298,7 +300,7 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
             <button
               type="button"
               onClick={handleReset}
-              className="min-h-[48px] px-5 py-3 rounded-lg border border-white/10 bg-[#181C24] hover:border-white/25 text-sm font-medium text-[#CBD5E1] flex items-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-[46px] sm:min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-white/10 bg-[#181C24] hover:border-white/25 text-sm font-medium text-[#CBD5E1] flex items-center justify-center gap-2 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Сброс</span>
@@ -307,11 +309,11 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
         </div>
 
         {/* Right: Mode Parameters / Laps */}
-        <div className="lg:col-span-5 bg-[#12151B] border border-white/[0.07] rounded-2xl p-6 md:p-8 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-5 bg-[#12151B] border border-white/[0.07] rounded-2xl p-5 sm:p-6 md:p-8 flex flex-col justify-between space-y-5 sm:space-y-6">
           {mode === 'interval' && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div>
-                <h2 className="font-display text-lg font-semibold text-white">
+                <h2 className="font-display text-base sm:text-lg font-semibold text-white">
                   Параметры интервалов
                 </h2>
                 <p className="text-xs text-[#8B95A5] mt-1">
@@ -319,13 +321,13 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
                 </p>
               </div>
 
-              <div className="space-y-5">
-                <div className="flex items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
-                  <div>
+              <div className="space-y-3.5 sm:space-y-5">
+                <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-white/[0.06]">
+                  <div className="min-w-0">
                     <div className="text-sm font-medium text-white">Работа</div>
                     <div className="text-xs text-[#64748B]">Секунд в подходе</div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={running}
@@ -334,11 +336,11 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
                         setWorkSec(v);
                         if (intervalPhase === 'work') setIntervalRemaining(v);
                       }}
-                      className="w-10 h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
                     >
                       -
                     </button>
-                    <span className="w-16 text-center font-mono-tabular text-sm text-white">
+                    <span className="w-12 sm:w-16 text-center font-mono-tabular text-sm text-white">
                       {workSec} с
                     </span>
                     <button
@@ -349,19 +351,19 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
                         setWorkSec(v);
                         if (intervalPhase === 'work') setIntervalRemaining(v);
                       }}
-                      className="w-10 h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
                     >
                       +
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
-                  <div>
+                <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-white/[0.06]">
+                  <div className="min-w-0">
                     <div className="text-sm font-medium text-white">Отдых</div>
                     <div className="text-xs text-[#64748B]">Секунд между раундами</div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={running}
@@ -370,11 +372,11 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
                         setRestSec(v);
                         if (intervalPhase === 'rest') setIntervalRemaining(v);
                       }}
-                      className="w-10 h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
                     >
                       -
                     </button>
-                    <span className="w-16 text-center font-mono-tabular text-sm text-white">
+                    <span className="w-12 sm:w-16 text-center font-mono-tabular text-sm text-white">
                       {restSec} с
                     </span>
                     <button
@@ -385,35 +387,35 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
                         setRestSec(v);
                         if (intervalPhase === 'rest') setIntervalRemaining(v);
                       }}
-                      className="w-10 h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
                     >
                       +
                     </button>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4">
-                  <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <div className="text-sm font-medium text-white">Раунды</div>
                     <div className="text-xs text-[#64748B]">Всего циклов</div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button
                       type="button"
                       disabled={running}
                       onClick={() => setTotalRounds((r) => Math.max(1, r - 1))}
-                      className="w-10 h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
                     >
                       -
                     </button>
-                    <span className="w-16 text-center font-mono-tabular text-sm text-white">
+                    <span className="w-12 sm:w-16 text-center font-mono-tabular text-sm text-white">
                       {totalRounds}
                     </span>
                     <button
                       type="button"
                       disabled={running}
                       onClick={() => setTotalRounds((r) => Math.min(30, r + 1))}
-                      className="w-10 h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#181C24] border border-white/10 text-white disabled:opacity-40 cursor-pointer"
                     >
                       +
                     </button>
@@ -421,7 +423,7 @@ export function TimerView({ soundEnabled, onToggleSound }: TimerViewProps) {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#8B95A5]">
+              <div className="pt-3 sm:pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#8B95A5]">
                 <span>Общее время цикла</span>
                 <span className="font-mono-tabular text-white">
                   {formatSecondsClock(workSec * totalRounds + restSec * Math.max(0, totalRounds - 1))}
